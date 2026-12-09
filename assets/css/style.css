@@ -718,7 +718,11 @@ em { font-style: normal; color: var(--ink); }
   flex-direction: column;
   gap: 14px;
 }
-.viewer__tabs { display: flex; gap: 6px; }
+.viewer__tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
 .viewer__tabs button,
 .viewer__spin {
   font-family: "Anuphan", sans-serif;
@@ -731,7 +735,11 @@ em { font-style: normal; color: var(--ink); }
   cursor: pointer;
   transition: color .16s, border-color .16s, background .16s;
 }
-.viewer__tabs button { flex: 1; }
+.viewer__tabs button {
+  padding: 9px 8px;
+  font-size: 12.5px;
+  white-space: nowrap;
+}
 .viewer__tabs button:hover,
 .viewer__spin:hover { color: var(--ink); border-color: #6c2d35; }
 .viewer__tabs button.is-on {

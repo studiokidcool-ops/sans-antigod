@@ -129,7 +129,7 @@
     <header class="block__head">
       <span class="idx">02</span>
       <h2>โมเดล 3D</h2>
-      <p>โมเดลตัวเดียวกับที่อยู่ในเกม เรนเดอร์จาก .geo.json และเท็กซ์เจอร์จริง หมุนได้รอบตัว</p>
+      <p>โมเดลจริงจากในเกม เรนเดอร์จาก .geo.json และเท็กซ์เจอร์ของแพ็ก เลือกชิ้นแล้วลากหมุนได้ 360°</p>
     </header>
 
     <div class="viewer" id="viewer">
@@ -138,9 +138,11 @@
         <span class="viewer__hint">ลากเพื่อหมุน</span>
       </div>
       <div class="viewer__side">
-        <div class="viewer__tabs" role="tablist">
+        <div class="viewer__tabs" role="tablist" aria-label="เลือกโมเดล">
           <button type="button" class="is-on" data-model="sans" role="tab" aria-selected="true">ร่างแรก</button>
           <button type="button" data-model="sans2" role="tab" aria-selected="false">ร่างสอง</button>
+          <button type="button" data-model="blaster" role="tab" aria-selected="false">Gaster Blaster</button>
+          <button type="button" data-model="scythe" role="tab" aria-selected="false">เคียว</button>
         </div>
         <button type="button" class="viewer__spin" id="viewer-spin" aria-pressed="true">หมุนอัตโนมัติ</button>
         <p class="viewer__info">

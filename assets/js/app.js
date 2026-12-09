@@ -127,8 +127,10 @@ const CONFIG = {
   const FRAMES = 36;
   const EXT = "webp";
   const SETS = {
-    sans:  { dir: "assets/model/sans/",  height: "33.5" },
-    sans2: { dir: "assets/model/sans2/", height: "38.4" }
+    sans:    { dir: "assets/model/sans/",    height: "33.5", label: "ร่างแรก" },
+    sans2:   { dir: "assets/model/sans2/",   height: "39.1", label: "ร่างสอง" },
+    blaster: { dir: "assets/model/blaster/", height: "29.6", label: "Gaster Blaster" },
+    scythe:  { dir: "assets/model/scythe/",  height: "50.9", label: "เคียว" }
   };
 
   let set = "sans";
@@ -138,7 +140,7 @@ const CONFIG = {
   let lastX = 0;
   let lastTime = 0;
   let resumeAt = 0;
-  const cache = { sans: [], sans2: [] };
+  const cache = { sans: [], sans2: [], blaster: [], scythe: [] };
 
   const src = (s, i) => SETS[s].dir + String(i).padStart(2, "0") + "." + EXT;
   const norm = (i) => ((i % FRAMES) + FRAMES) % FRAMES;
@@ -168,7 +170,7 @@ const CONFIG = {
       b.setAttribute("aria-selected", on ? "true" : "false");
     });
     if (heightEl) heightEl.textContent = SETS[set].height;
-    img.alt = "โมเดล Sans Antigod " + (set === "sans2" ? "ร่างสอง" : "ร่างแรก");
+    img.alt = "โมเดล " + SETS[set].label + " จากแพ็ก Sans Antigod";
     render();
   }
 
@@ -224,7 +226,6 @@ const CONFIG = {
   }
 
   preload("sans");
-  preload("sans2");
   requestAnimationFrame(tick);
 })();
 

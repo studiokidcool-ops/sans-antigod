@@ -68,8 +68,10 @@ Pages จะ rebuild เองใน 1–2 นาที
 
 ## ไฟล์ที่ใช้บนหน้าเว็บ
 
-- `assets/model/sans/*.webp` — 36 เฟรมหมุนของ Sans ร่างแรก
-- `assets/model/sans2/*.webp` — 36 เฟรมของร่างสอง (ใช้เป็นภาพหลักด้วย)
+- `assets/model/sans/*.webp` — 36 เฟรมหมุน Sans ร่างแรก
+- `assets/model/sans2/*.webp` — 36 เฟรมร่างสอง (ใช้เป็นภาพหลักใน hero ด้วย)
+- `assets/model/blaster/*.webp` — 36 เฟรม Demon Gaster Blaster
+- `assets/model/scythe/*.webp` — 36 เฟรมเคียว
 - `assets/img/icon-512.png`, `icon-192.png`, `apple-touch-icon.png` — ไอคอนเว็บ (ครอปจากภาพ END)
 - `assets/img/og-end.jpg` — ภาพตอนแชร์ลิงก์
 
