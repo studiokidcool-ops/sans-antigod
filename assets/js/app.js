@@ -57,14 +57,14 @@ const CONFIG = {
     const url = gateUrl();
 
     if (!url) {
-      modalTitle.textContent = "ยังไม่ได้ใส่ลิงก์";
+      modalTitle.textContent = "โหลดได้เลย";
       modalText.innerHTML =
-        "เปิดไฟล์ <code>assets/js/app.js</code> แล้วใส่ลิงก์ Linkvertise " +
-        "ในช่อง <code>linkvertise</code> ก่อนปล่อยเว็บให้คนอื่นโหลด";
-      gateLink.textContent = "โหลดไฟล์ตรง (โหมดทดสอบ)";
+        "ตอนนี้ยังไม่เปิดหน้าลิงก์โฆษณา กดปุ่มด้านล่างเพื่อโหลดไฟล์ม็อด " +
+        "<b>" + CONFIG.fileSize + "</b> ได้เลย";
+      gateLink.textContent = "⬇ ดาวน์โหลด Sans Antigod " + CONFIG.version;
       gateLink.href = directUrl();
       gateLink.setAttribute("download", "");
-      modalHint.textContent = "ปุ่มนี้ใช้ทดสอบในเครื่องตัวเองเท่านั้น";
+      modalHint.textContent = "ไฟล์ .mcaddon เปิดด้วย Minecraft ได้ทันที";
     } else {
       modalTitle.textContent = "อีก 1 ขั้นตอน";
       modalText.innerHTML =
