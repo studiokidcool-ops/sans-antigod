@@ -1,26 +1,18 @@
 /* =========================================================
-   SANS ANTIGOD — ตั้งค่าเว็บแจกม็อด
+   SANS ANTIGOD — ตั้งค่าเว็บ
    =========================================================
-   1) สมัคร/ล็อกอิน linkvertise.com แล้วสร้างลิงก์ (Create link)
-      ใส่ Target URL เป็นไฟล์ม็อดของคุณ (หรือใช้ลิงก์ dynamic ก็ได้)
+   1) สมัคร linkvertise.com แล้วสร้างลิงก์ (Create link)
+      Target URL = ลิงก์ไฟล์ม็อดบนเว็บนี้
    2) เอาลิงก์ที่ได้มาวางในช่อง linkvertise ด้านล่าง
-   3) ถ้าใช้ลิงก์แบบ dynamic ของ Linkvertise ที่รับค่า r= ได้
-      ให้ใส่ {TARGET} ไว้ในลิงก์ ระบบจะแทนที่ด้วยไฟล์โหลดจริงให้
-      ตัวอย่าง: "https://link-to.net/123456/abcdef/dynamic?r={TARGET}"
+   3) ถ้าใช้ลิงก์แบบ dynamic (link-to.net/.../dynamic?r=)
+      ใส่ {TARGET} ไว้ตรงตำแหน่งปลายทาง ระบบจะแทนที่ให้
    ========================================================= */
 
 const CONFIG = {
-  // ลิงก์ Linkvertise ของคุณ (เว้นว่างไว้ = ยังไม่เปิดให้โหลด)
-  linkvertise: "",
-
-  // โหมดทดสอบ: เปิดเว็บด้วย ?direct=1 เพื่อโหลดไฟล์ตรง ๆ ไม่ผ่านโฆษณา
-  allowDirectParam: true,
-
+  linkvertise: "",          // เช่น "https://linkvertise.com/123456/sans-antigod"
+  allowDirectParam: true,   // เปิด ?direct=1 เพื่อโหลดตรง (ใช้ทดสอบ)
   version: "v1.0.13",
   fileSize: "9.6 MB",
-  packName: "Sans Antigod",
-
-  // ไฟล์ที่แจก (อยู่ในโฟลเดอร์ downloads/)
   files: {
     addon: "downloads/Sans_Antigod_v14.mcaddon",
     bp: "downloads/SansAntigod_BP_v14.mcpack",
@@ -28,21 +20,21 @@ const CONFIG = {
   }
 };
 
+/* ── ปุ่มดาวน์โหลด + modal ─────────────────────────────── */
 (function () {
   "use strict";
 
   const $  = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
 
-  const modal    = $("#download-modal");
-  const gateLink = $("#gate-link");
+  const modal     = $("#download-modal");
+  const gateLink  = $("#gate-link");
   const modalText = $("#modal-text");
   const modalHint = $("#modal-hint");
   const modalTitle = $("#modal-title");
+  const modalKicker = $("#modal-kicker");
 
-  function directUrl() {
-    return new URL(CONFIG.files.addon, location.href).href;
-  }
+  const directUrl = () => new URL(CONFIG.files.addon, location.href).href;
 
   function gateUrl() {
     const link = (CONFIG.linkvertise || "").trim();
@@ -57,23 +49,25 @@ const CONFIG = {
     const url = gateUrl();
 
     if (!url) {
+      modalKicker.textContent = "Download";
       modalTitle.textContent = "โหลดได้เลย";
       modalText.innerHTML =
-        "ตอนนี้ยังไม่เปิดหน้าลิงก์โฆษณา กดปุ่มด้านล่างเพื่อโหลดไฟล์ม็อด " +
+        "ตอนนี้ยังไม่เปิดหน้าลิงก์โฆษณา กดปุ่มด้านล่างเพื่อโหลดไฟล์ " +
         "<b>" + CONFIG.fileSize + "</b> ได้เลย";
-      gateLink.textContent = "⬇ ดาวน์โหลด Sans Antigod " + CONFIG.version;
+      gateLink.textContent = "ดาวน์โหลด " + CONFIG.version;
       gateLink.href = directUrl();
       gateLink.setAttribute("download", "");
       modalHint.textContent = "ไฟล์ .mcaddon เปิดด้วย Minecraft ได้ทันที";
     } else {
-      modalTitle.textContent = "อีก 1 ขั้นตอน";
+      modalKicker.textContent = "External link";
+      modalTitle.textContent = "อีกหนึ่งขั้นตอน";
       modalText.innerHTML =
         "กดปุ่มด้านล่าง จะเปิดหน้า <b>Linkvertise</b> ให้ดูโฆษณาสั้น ๆ " +
         "แล้วระบบจะพามาที่ลิงก์โหลดไฟล์โดยตรง";
       gateLink.textContent = "ไปที่ลิงก์ดาวน์โหลด";
       gateLink.href = url;
       gateLink.removeAttribute("download");
-      modalHint.textContent = "ถ้าโฆษณาไม่ขึ้น ให้ปิดตัวบล็อกโฆษณาแล้วกดใหม่";
+      modalHint.textContent = "ถ้าโฆษณาไม่ขึ้น ปิดตัวบล็อกโฆษณาแล้วกดใหม่";
     }
 
     modal.classList.add("is-open");
@@ -98,37 +92,140 @@ const CONFIG = {
   modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
 
-  // ลิงก์ตรงสำหรับทดสอบ
+  // ลิงก์ตรงแบบทดสอบ
   const params = new URLSearchParams(location.search);
   if (CONFIG.allowDirectParam && params.get("direct") === "1") {
-    const note = document.createElement("div");
-    note.className = "note";
-    note.style.cssText = "max-width:1120px;margin:16px auto 0";
-    note.innerHTML = "<b>โหมดทดสอบ:</b> ลิงก์โหลดตรงคือ " +
+    const box = document.createElement("p");
+    box.className = "note";
+    box.style.margin = "18px auto 0";
+    box.innerHTML = "โหมดทดสอบ: " +
       '<a href="' + directUrl() + '">' + CONFIG.files.addon + "</a>";
-    document.querySelector("main").prepend(note);
+    document.querySelector("main").prepend(box);
   }
 
-  // อัปเดตข้อมูลเวอร์ชันบนหน้าเว็บ
+  // ข้อมูลบนหน้าเว็บ
   const vEl = $("#pack-version");
   if (vEl) vEl.textContent = CONFIG.version;
   const sEl = $("#file-size");
   if (sEl) sEl.textContent = CONFIG.fileSize;
-  const ctaMeta = $("#cta-meta");
-  if (ctaMeta) ctaMeta.textContent = CONFIG.packName + " · " + CONFIG.version;
+  const dEl = $("#dl-size");
+  if (dEl) dEl.textContent = CONFIG.fileSize;
+})();
 
-  // เอฟเฟกต์ค่อย ๆ ปรากฏตอนเลื่อน
-  const targets = $$(".card, .shot, .steps li, .faq details, .stat, .section__head");
-  if ("IntersectionObserver" in window) {
-    targets.forEach((el) => el.classList.add("reveal"));
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("is-in");
-          io.unobserve(entry.target);
+/* ── เอฟเฟกต์ไฟสีขาวลอยขึ้น ─────────────────────────────── */
+(function () {
+  "use strict";
+
+  const canvas = document.getElementById("fx");
+  if (!canvas) return;
+
+  const ctx = canvas.getContext("2d");
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const sprite = (() => {
+    const s = document.createElement("canvas");
+    s.width = s.height = 64;
+    const c = s.getContext("2d");
+    const g = c.createRadialGradient(32, 32, 0, 32, 32, 32);
+    g.addColorStop(0, "rgba(255,255,255,1)");
+    g.addColorStop(0.35, "rgba(255,255,255,0.5)");
+    g.addColorStop(0.7, "rgba(255,255,255,0.12)");
+    g.addColorStop(1, "rgba(255,255,255,0)");
+    c.fillStyle = g;
+    c.fillRect(0, 0, 64, 64);
+    return s;
+  })();
+
+  let W = 0, H = 0, dpr = 1;
+  let particles = [];
+  let raf = null;
+  let t0 = 0;
+
+  function makeParticle(spawnAnywhere) {
+    const depth = Math.random();            // 0 ไกล = เล็ก, 1 ใกล้ = ใหญ่
+    return {
+      x: Math.random() * W,
+      y: spawnAnywhere ? Math.random() * H : H + Math.random() * 80,
+      size: 2 + depth * depth * 20,
+      speed: 0.22 + depth * 0.75,
+      drift: (Math.random() - 0.5) * 0.32,
+      phase: Math.random() * Math.PI * 2,
+      sway: 0.5 + Math.random() * 1.4,
+      alpha: 0.08 + depth * 0.42,
+      flick: 0.4 + Math.random() * 0.6
+    };
+  }
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = Math.floor(W * dpr);
+    canvas.height = Math.floor(H * dpr);
+    canvas.style.width = W + "px";
+    canvas.style.height = H + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const target = Math.max(26, Math.min(78, Math.round(W / 16)));
+    if (particles.length > target) particles.length = target;
+    while (particles.length < target) {
+      particles.push(makeParticle(!reduce));
+    }
+  }
+
+  function draw(now) {
+    if (!t0) t0 = now;
+    const t = (now - t0) / 1000;
+
+    ctx.clearRect(0, 0, W, H);
+    ctx.globalCompositeOperation = "lighter";
+
+    for (const p of particles) {
+      if (!reduce) {
+        p.y -= p.speed;
+        p.x += p.drift + Math.sin(t * p.sway + p.phase) * 0.28;
+
+        // จางตอนลอยพ้นครึ่งจอ
+        const topFade = Math.min(1, p.y / (H * 0.55));
+        const flick = 0.72 + Math.sin(t * (1.4 + p.flick * 2) + p.phase) * 0.28;
+
+        if (p.y < -60 || p.x < -80 || p.x > W + 80) {
+          Object.assign(p, makeParticle(false));
+          continue;
         }
-      });
-    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
-    targets.forEach((el) => io.observe(el));
+
+        ctx.globalAlpha = Math.max(0, p.alpha * topFade * flick);
+        const s = p.size * 2.6;
+        ctx.drawImage(sprite, p.x - s / 2, p.y - s / 2, s, s);
+      } else {
+        ctx.globalAlpha = p.alpha * 0.5;
+        const s = p.size * 2;
+        ctx.drawImage(sprite, p.x - s / 2, p.y - s / 2, s, s);
+      }
+    }
+
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = "source-over";
+    raf = reduce ? null : requestAnimationFrame(draw);
+  }
+
+  resize();
+  window.addEventListener("resize", () => {
+    resize();
+    if (reduce) draw(0);
+  }, { passive: true });
+
+  if (reduce) {
+    draw(0);
+  } else {
+    raf = requestAnimationFrame(draw);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        cancelAnimationFrame(raf);
+        raf = null;
+      } else if (!raf) {
+        raf = requestAnimationFrame(draw);
+      }
+    });
   }
 })();

@@ -30,38 +30,27 @@ linkvertise: "https://linkvertise.com/123456/sans-antigod",
 
 กดดูแบบไม่ผ่านโฆษณาได้ด้วย `index.html?direct=1`
 
-## 3) เอาเว็บขึ้นออนไลน์ (ฟรี)
+## 3) เว็บออนไลน์แล้ว
 
-### ทาง A: GitHub Pages (แนะนำ — ฟรี ไม่มีโฆษณาแทรก)
+เว็บอยู่ที่ **https://studiokidcool-ops.github.io/sans-antigod/**
+repo: https://github.com/studiokidcool-ops/sans-antigod (branch `main`, GitHub Pages เปิดจาก root)
+
+อัปเดตอะไรก็ตามในโฟลเดอร์นี้ แล้วรัน:
 
 ```bash
-cd site
-git init -b main
-git add .
-git commit -m "Sans Antigod mod site"
-gh repo create sans-antigod --public --source=. --push
-gh api -X POST repos/:owner/sans-antigod/pages \
-  -f 'source[branch]=main' -f 'source[path]=/'
+cd /root/.buddy/work/sans-anit-god/site
+git add -A && git -c user.email="buddy@local" -c user.name="Buddy" commit -m "update"
+git push
 ```
 
-เว็บจะขึ้นที่ `https://<ชื่อผู้ใช้>.github.io/sans-antigod/` ภายใน 1–2 นาที
-ไฟล์ม็อดอยู่ที่ `.../downloads/Sans_Antigod_v14.mcaddon`
+Pages จะ rebuild เองใน 1–2 นาที
 
-ข้อจำกัด: ไฟล์เดียวไม่เกิน 100 MB, ทั้งเว็บไม่เกิน 1 GB (ของเรา 20 MB ผ่านสบาย)
-ถ้าอัปโหลดไฟล์ใหญ่ไม่ได้ ให้ใช้ Git LFS หรือเปลี่ยนไปทาง B
+### ถ้าอยากย้ายไปโดเมนอื่น
 
-### ทาง B: Netlify Drop (ลากโฟลเดอร์วาง ไม่ต้องใช้ git)
+- **Netlify Drop** https://app.netlify.com/drop ลากโฟลเดอร์ `site` ไปวาง
+- **Cloudflare Pages** https://pages.cloudflare.com → Upload assets
 
-1. เปิด https://app.netlify.com/drop
-2. ลากทั้งโฟลเดอร์ `site` ไปวาง
-3. ได้ลิงก์ `https://xxx.netlify.app` ทันที (สมัครฟรีเพื่อเก็บเว็บถาวร)
-
-### ทาง C: Cloudflare Pages
-
-1. https://pages.cloudflare.com → Upload assets → อัปโฟลเดอร์ `site`
-2. ได้โดเมน `xxx.pages.dev`
-
-> ทั้ง 3 ทางให้ HTTPS ฟรี และเปิดไฟล์ `.mcaddon` เป็นดาวน์โหลดปกติ
+ทั้งคู่ให้ HTTPS ฟรี และเสิร์ฟ `.mcaddon` เป็นดาวน์โหลดปกติ
 
 ## 4) เช็กก่อนปล่อย
 
