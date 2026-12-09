@@ -146,12 +146,12 @@ const CONFIG = {
     return {
       x: Math.random() * W,
       y: spawnAnywhere ? Math.random() * H : H + Math.random() * 80,
-      size: 2 + depth * depth * 20,
-      speed: 0.22 + depth * 0.75,
-      drift: (Math.random() - 0.5) * 0.32,
+      size: 2.4 + depth * depth * 9,
+      speed: 0.3 + depth * 0.95,
+      drift: (Math.random() - 0.5) * 0.3,
       phase: Math.random() * Math.PI * 2,
       sway: 0.5 + Math.random() * 1.4,
-      alpha: 0.08 + depth * 0.42,
+      alpha: 0.10 + depth * 0.45,
       flick: 0.4 + Math.random() * 0.6
     };
   }
@@ -166,7 +166,7 @@ const CONFIG = {
     canvas.style.height = H + "px";
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    const target = Math.max(26, Math.min(78, Math.round(W / 16)));
+    const target = Math.max(40, Math.min(110, Math.round(W / 13)));
     if (particles.length > target) particles.length = target;
     while (particles.length < target) {
       particles.push(makeParticle(!reduce));
@@ -194,9 +194,18 @@ const CONFIG = {
           continue;
         }
 
-        ctx.globalAlpha = Math.max(0, p.alpha * topFade * flick);
-        const s = p.size * 2.6;
-        ctx.drawImage(sprite, p.x - s / 2, p.y - s / 2, s, s);
+        const a = Math.max(0, p.alpha * topFade * flick);
+        const w = p.size * 2.1;
+        const h = w * 2.2;
+
+        // เปลวด้านนอก
+        ctx.globalAlpha = a * 0.7;
+        ctx.drawImage(sprite, p.x - w / 2, p.y - h / 2, w, h);
+
+        // ไส้ใน
+        const c = w * 0.6;
+        ctx.globalAlpha = a;
+        ctx.drawImage(sprite, p.x - c / 2, p.y - c * 0.3, c, c);
       } else {
         ctx.globalAlpha = p.alpha * 0.5;
         const s = p.size * 2;
