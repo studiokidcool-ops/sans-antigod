@@ -66,6 +66,26 @@ Pages จะ rebuild เองใน 1–2 นาที
 - ห้ามใส่โฆษณาเข้าชั้น (popup/redirect อื่น) ทับ Linkvertise — ผิดกฎและโดนแบน
 - อย่าขายม็อดที่ใช้ตัวละครของ Toby Fox โดยตรง ใช้แจกฟรี + โฆษณาแบบนี้ปลอดภัยกว่า
 
+## ไฟล์ที่ใช้บนหน้าเว็บ
+
+- `assets/model/sans/*.webp` — 36 เฟรมหมุนของ Sans ร่างแรก
+- `assets/model/sans2/*.webp` — 36 เฟรมของร่างสอง (ใช้เป็นภาพหลักด้วย)
+- `assets/img/icon-512.png`, `icon-192.png`, `apple-touch-icon.png` — ไอคอนเว็บ (ครอปจากภาพ END)
+- `assets/img/og-end.jpg` — ภาพตอนแชร์ลิงก์
+
+สร้างเฟรมใหม่หลังแก้โมเดล:
+
+```bash
+cd /root/.buddy/work/sans-anit-god
+python3 render_viewer.py 36        # เขียนทับ assets/model/*/NN.png
+python3 - <<'EOF'
+from PIL import Image; import glob, os
+for p in sorted(glob.glob("site/assets/model/*/*.png")):
+    Image.open(p).convert("RGBA").save(p[:-4] + ".webp", "WEBP", quality=90)
+    os.remove(p)
+EOF
+```
+
 ## อัปเดตม็อดเวอร์ชันใหม่
 
 ```bash

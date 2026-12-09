@@ -5,12 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sans Antigod — Add-on Minecraft Bedrock</title>
 <meta name="description" content="ม็อด Sans Antigod สำหรับ Minecraft Bedrock: กระดูกแดงดำ Gaster Blaster สกิลเคียว ร่างสองถือดาบศาสตรา ดาเมจ INF และฉาก END เต็มจอ">
-<meta name="theme-color" content="#080808">
+<meta name="theme-color" content="#0a0506">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Sans Antigod — Add-on Minecraft Bedrock">
 <meta property="og:description" content="บอสที่ตายไม่ได้: กระดูกแดงดำ Demon Gaster Blaster สกิลเคียว และร่างสองยักษ์">
-<meta property="og:image" content="assets/img/sans_sword.png">
-<link rel="icon" href="assets/img/sans_front.png" type="image/png">
+<meta property="og:image" content="assets/img/og-end.jpg">
+<link rel="icon" href="assets/img/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@500;600;700&family=Anuphan:wght@300;400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -25,7 +26,7 @@
     <a class="brand" href="#top">Sans<span>Antigod</span></a>
     <nav class="nav">
       <a href="#skills">สกิล</a>
-      <a href="#gallery">โมเดล</a>
+      <a href="#model">โมเดล 3D</a>
       <a href="#install">ติดตั้ง</a>
       <a href="#faq">คำถาม</a>
     </nav>
@@ -68,8 +69,8 @@
     </div>
 
     <figure class="hero__fig">
-      <img src="assets/img/sans_sword.png" alt="โมเดล Sans Antigod ร่างสองถือดาบ" width="512" height="512">
-      <figcaption>fig. 01 — ร่างสอง, ท่าชักดาบ</figcaption>
+      <img src="assets/model/sans2/02.webp" alt="โมเดล Sans Antigod ร่างสองถือดาบ" width="480" height="480">
+      <figcaption>fig. 01 — ร่างสอง, จากไฟล์โมเดลจริง</figcaption>
     </figure>
   </section>
 
@@ -124,10 +125,37 @@
     </ol>
   </section>
 
-  <section id="gallery" class="block">
+  <section id="model" class="block">
     <header class="block__head">
       <span class="idx">02</span>
-      <h2>โมเดลในเกม</h2>
+      <h2>โมเดล 3D</h2>
+      <p>โมเดลตัวเดียวกับที่อยู่ในเกม เรนเดอร์จาก .geo.json และเท็กซ์เจอร์จริง หมุนได้รอบตัว</p>
+    </header>
+
+    <div class="viewer" id="viewer">
+      <div class="viewer__stage">
+        <img id="viewer-img" src="assets/model/sans/00.webp" alt="โมเดล Sans Antigod หมุนได้" width="480" height="480" draggable="false">
+        <span class="viewer__hint">ลากเพื่อหมุน</span>
+      </div>
+      <div class="viewer__side">
+        <div class="viewer__tabs" role="tablist">
+          <button type="button" class="is-on" data-model="sans" role="tab" aria-selected="true">ร่างแรก</button>
+          <button type="button" data-model="sans2" role="tab" aria-selected="false">ร่างสอง</button>
+        </div>
+        <button type="button" class="viewer__spin" id="viewer-spin" aria-pressed="true">หมุนอัตโนมัติ</button>
+        <p class="viewer__info">
+          เฟรม <b id="viewer-frame">01</b> / 36<br>
+          สูง <b id="viewer-height">33.5</b> บล็อก<br>
+          ที่มา <b>.geo.json</b>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section id="gallery" class="block">
+    <header class="block__head">
+      <span class="idx">03</span>
+      <h2>ภาพในเกม</h2>
       <p>เรนเดอร์จากไฟล์โมเดลจริง ไม่ได้วาดประกอบ</p>
     </header>
 
@@ -153,7 +181,7 @@
 
   <section id="install" class="block">
     <header class="block__head">
-      <span class="idx">03</span>
+      <span class="idx">04</span>
       <h2>ติดตั้ง</h2>
       <p>ทำบนมือถือได้ทั้งหมด ไม่ต้องใช้คอม</p>
     </header>
@@ -204,7 +232,7 @@
 
   <section id="log" class="block">
     <header class="block__head">
-      <span class="idx">04</span>
+      <span class="idx">05</span>
       <h2>บันทึกการแก้</h2>
       <p>เวอร์ชันล่าสุดอยู่บนสุด ไฟล์เก่ายังโหลดย้อนหลังได้ถ้าต้องการ</p>
     </header>
@@ -219,7 +247,7 @@
 
   <section id="faq" class="block">
     <header class="block__head">
-      <span class="idx">05</span>
+      <span class="idx">06</span>
       <h2>คำถาม</h2>
     </header>
 
@@ -249,7 +277,7 @@
 
   <section id="download" class="dl">
     <div class="dl__head">
-      <span class="idx">06</span>
+      <span class="idx">07</span>
       <h2>ดาวน์โหลด</h2>
     </div>
     <div class="dl__body">

@@ -33,6 +33,7 @@ const CONFIG = {
   const modalHint = $("#modal-hint");
   const modalTitle = $("#modal-title");
   const modalKicker = $("#modal-kicker");
+  if (!modal) return;
 
   const directUrl = () => new URL(CONFIG.files.addon, location.href).href;
 
@@ -92,7 +93,6 @@ const CONFIG = {
   modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
 
-  // ลิงก์ตรงแบบทดสอบ
   const params = new URLSearchParams(location.search);
   if (CONFIG.allowDirectParam && params.get("direct") === "1") {
     const box = document.createElement("p");
@@ -103,7 +103,6 @@ const CONFIG = {
     document.querySelector("main").prepend(box);
   }
 
-  // ข้อมูลบนหน้าเว็บ
   const vEl = $("#pack-version");
   if (vEl) vEl.textContent = CONFIG.version;
   const sEl = $("#file-size");
@@ -112,7 +111,124 @@ const CONFIG = {
   if (dEl) dEl.textContent = CONFIG.fileSize;
 })();
 
-/* ── เอฟเฟกต์ไฟสีขาวลอยขึ้น ─────────────────────────────── */
+/* ── โมเดล 3D หมุนได้ (เฟรมจากตัวเรนเดอร์) ─────────────── */
+(function () {
+  "use strict";
+
+  const root = document.getElementById("viewer");
+  if (!root) return;
+
+  const img     = document.getElementById("viewer-img");
+  const spinBtn = document.getElementById("viewer-spin");
+  const frameEl = document.getElementById("viewer-frame");
+  const heightEl = document.getElementById("viewer-height");
+  const tabs    = Array.from(root.querySelectorAll(".viewer__tabs button"));
+
+  const FRAMES = 36;
+  const EXT = "webp";
+  const SETS = {
+    sans:  { dir: "assets/model/sans/",  height: "33.5" },
+    sans2: { dir: "assets/model/sans2/", height: "38.4" }
+  };
+
+  let set = "sans";
+  let index = 0;
+  let spin = true;
+  let dragging = false;
+  let lastX = 0;
+  let lastTime = 0;
+  let resumeAt = 0;
+  const cache = { sans: [], sans2: [] };
+
+  const src = (s, i) => SETS[s].dir + String(i).padStart(2, "0") + "." + EXT;
+  const norm = (i) => ((i % FRAMES) + FRAMES) % FRAMES;
+
+  function preload(s) {
+    if (cache[s].length) return;
+    for (let i = 0; i < FRAMES; i++) {
+      const im = new Image();
+      im.src = src(s, i);
+      cache[s].push(im);
+    }
+  }
+
+  function render() {
+    const i = norm(index);
+    img.src = src(set, i);
+    if (frameEl) frameEl.textContent = String(i + 1).padStart(2, "0");
+  }
+
+  function pickModel(name) {
+    if (!SETS[name]) return;
+    set = name;
+    preload(set);
+    tabs.forEach((b) => {
+      const on = b.dataset.model === set;
+      b.classList.toggle("is-on", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    if (heightEl) heightEl.textContent = SETS[set].height;
+    img.alt = "โมเดล Sans Antigod " + (set === "sans2" ? "ร่างสอง" : "ร่างแรก");
+    render();
+  }
+
+  // ลากเพื่อหมุน
+  img.addEventListener("pointerdown", (e) => {
+    dragging = true;
+    lastX = e.clientX;
+    img.setPointerCapture(e.pointerId);
+    img.style.cursor = "grabbing";
+  });
+
+  img.addEventListener("pointermove", (e) => {
+    if (!dragging) return;
+    const dx = e.clientX - lastX;
+    lastX = e.clientX;
+    index += dx / 9;
+    render();
+  });
+
+  function endDrag() {
+    if (!dragging) return;
+    dragging = false;
+    img.style.cursor = "";
+    resumeAt = performance.now() + 2200;
+  }
+  img.addEventListener("pointerup", endDrag);
+  img.addEventListener("pointercancel", endDrag);
+
+  // หยุด/หมุนต่อ
+  spinBtn.addEventListener("click", () => {
+    spin = !spin;
+    spinBtn.setAttribute("aria-pressed", spin ? "true" : "false");
+    spinBtn.textContent = spin ? "หมุนอัตโนมัติ" : "หยุดหมุนชั่วคราว";
+    resumeAt = 0;
+  });
+
+  tabs.forEach((b) => b.addEventListener("click", () => pickModel(b.dataset.model)));
+
+  // หมุนช้า ๆ ตอนไม่ได้ลาก
+  function tick(now) {
+    if (spin && !dragging && now > resumeAt && now - lastTime > 85) {
+      lastTime = now;
+      index = norm(index) + 1;
+      render();
+    }
+    requestAnimationFrame(tick);
+  }
+
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    spin = false;
+    spinBtn.setAttribute("aria-pressed", "false");
+    spinBtn.textContent = "หยุดหมุนชั่วคราว";
+  }
+
+  preload("sans");
+  preload("sans2");
+  requestAnimationFrame(tick);
+})();
+
+/* ── เปลวไฟแดงลอยขึ้นจากขอบล่าง ─────────────────────────── */
 (function () {
   "use strict";
 
@@ -122,19 +238,22 @@ const CONFIG = {
   const ctx = canvas.getContext("2d");
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  const sprite = (() => {
+  function makeSprite(inner, mid, fade) {
     const s = document.createElement("canvas");
     s.width = s.height = 64;
     const c = s.getContext("2d");
     const g = c.createRadialGradient(32, 32, 0, 32, 32, 32);
-    g.addColorStop(0, "rgba(255,255,255,1)");
-    g.addColorStop(0.35, "rgba(255,255,255,0.5)");
-    g.addColorStop(0.7, "rgba(255,255,255,0.12)");
-    g.addColorStop(1, "rgba(255,255,255,0)");
+    g.addColorStop(0, inner);
+    g.addColorStop(0.35, mid);
+    g.addColorStop(0.7, fade);
+    g.addColorStop(1, "rgba(0,0,0,0)");
     c.fillStyle = g;
     c.fillRect(0, 0, 64, 64);
     return s;
-  })();
+  }
+
+  const glow = makeSprite("rgba(255,70,60,0.95)", "rgba(232,32,40,0.45)", "rgba(150,10,20,0.12)");
+  const core = makeSprite("rgba(255,236,236,1)", "rgba(255,120,120,0.5)", "rgba(255,80,80,0.1)");
 
   let W = 0, H = 0, dpr = 1;
   let particles = [];
@@ -142,7 +261,7 @@ const CONFIG = {
   let t0 = 0;
 
   function makeParticle(spawnAnywhere) {
-    const depth = Math.random();            // 0 ไกล = เล็ก, 1 ใกล้ = ใหญ่
+    const depth = Math.random();
     return {
       x: Math.random() * W,
       y: spawnAnywhere ? Math.random() * H : H + Math.random() * 80,
@@ -168,9 +287,7 @@ const CONFIG = {
 
     const target = Math.max(40, Math.min(110, Math.round(W / 13)));
     if (particles.length > target) particles.length = target;
-    while (particles.length < target) {
-      particles.push(makeParticle(!reduce));
-    }
+    while (particles.length < target) particles.push(makeParticle(!reduce));
   }
 
   function draw(now) {
@@ -185,31 +302,28 @@ const CONFIG = {
         p.y -= p.speed;
         p.x += p.drift + Math.sin(t * p.sway + p.phase) * 0.28;
 
-        // จางตอนลอยพ้นครึ่งจอ
-        const topFade = Math.min(1, p.y / (H * 0.55));
-        const flick = 0.72 + Math.sin(t * (1.4 + p.flick * 2) + p.phase) * 0.28;
-
         if (p.y < -60 || p.x < -80 || p.x > W + 80) {
           Object.assign(p, makeParticle(false));
           continue;
         }
 
+        const topFade = Math.min(1, p.y / (H * 0.55));
+        const flick = 0.72 + Math.sin(t * (1.4 + p.flick * 2) + p.phase) * 0.28;
         const a = Math.max(0, p.alpha * topFade * flick);
+
         const w = p.size * 2.1;
         const h = w * 2.2;
 
-        // เปลวด้านนอก
-        ctx.globalAlpha = a * 0.7;
-        ctx.drawImage(sprite, p.x - w / 2, p.y - h / 2, w, h);
+        ctx.globalAlpha = a * 0.75;
+        ctx.drawImage(glow, p.x - w / 2, p.y - h / 2, w, h);
 
-        // ไส้ใน
-        const c = w * 0.6;
-        ctx.globalAlpha = a;
-        ctx.drawImage(sprite, p.x - c / 2, p.y - c * 0.3, c, c);
+        const c = w * 0.55;
+        ctx.globalAlpha = a * 0.9;
+        ctx.drawImage(core, p.x - c / 2, p.y - c * 0.3, c, c);
       } else {
-        ctx.globalAlpha = p.alpha * 0.5;
+        ctx.globalAlpha = p.alpha * 0.35;
         const s = p.size * 2;
-        ctx.drawImage(sprite, p.x - s / 2, p.y - s / 2, s, s);
+        ctx.drawImage(glow, p.x - s / 2, p.y - s / 2, s, s);
       }
     }
 
